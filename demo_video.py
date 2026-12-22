@@ -16,6 +16,7 @@ from lib.utils.contact_utils import get_contact_thres
 from lib.utils.vis_utils import ContactRenderer, draw_landmarks_on_image
 from lib.utils.preprocessing import augmentation_contact
 from lib.utils.demo_utils import smooth_bbox, smooth_contact_mask, remove_small_contact_components, initialize_video_writer, extract_frames_with_hand, find_longest_continuous_segment, run_wilor_hand_detector
+from lib.utils.hand_model_transfer import load_hand_model_transfer, transfer_contact
 
 
 parser = argparse.ArgumentParser(description='Demo HACO')
@@ -23,6 +24,7 @@ parser.add_argument('--backbone', type=str, default='hamer', choices=['hamer', '
 parser.add_argument('--detector', type=str, default='wilor', choices=['wilor', 'mediapipe'], help='detector model')
 parser.add_argument('--checkpoint', type=str, default='', help='model path for demo')
 parser.add_argument('--input_path', type=str, default='asset/example_videos', help='video path for demo')
+parser.add_argument('--hand_model', type=str, default='mano', choices=['mano', 'gnm', 'anny', 'mhr'], help='mesh used to display dense hand contact predictions')
 args = parser.parse_args()
 
 
@@ -40,6 +42,9 @@ update_config(backbone_type=args.backbone, exp_dir=experiment_dir)
 
 # Initialize renderer
 contact_renderer = ContactRenderer()
+source_ids = weights = None
+if args.hand_model != 'mano':
+    contact_renderer.hand_model_mano, source_ids, weights = load_hand_model_transfer(args.hand_model)
 
 
 # Load demo videos
@@ -79,7 +84,8 @@ for i, video_name in tqdm(enumerate(video_files), total=len(video_files)):
     # Organize input and output path
     video_path = os.path.join(input_dir, video_name)
     os.makedirs("outputs_video", exist_ok=True)
-    output_path = os.path.join("outputs_video", f"{os.path.splitext(video_name)[0]}_out.mp4")
+    model_suffix = '' if args.hand_model == 'mano' else f'_{args.hand_model}'
+    output_path = os.path.join("outputs_video", f"{os.path.splitext(video_name)[0]}{model_suffix}_out.mp4")
 
     # Load and convert video
     cap = cv2.VideoCapture(video_path)
@@ -127,6 +133,8 @@ for i, video_name in tqdm(enumerate(video_files), total=len(video_files)):
         smoothed_contact = smooth_contact_mask(smoothed_contact, raw_contact, alpha=0.8)
         contact_mask = smoothed_contact > 0.5
         contact_mask = remove_small_contact_components(contact_mask, faces=mano.watertight_face['right'], min_size=20)
+        if source_ids is not None:
+            contact_mask = transfer_contact(contact_mask, source_ids, weights)
         contact_rendered = contact_renderer.render_contact(crop_img, contact_mask, mode='demo')
 
         if writer is None:

@@ -16,6 +16,7 @@ from lib.utils.contact_utils import get_contact_thres
 from lib.utils.vis_utils import ContactRenderer, draw_landmarks_on_image, draw_landmarks_on_image_simple
 from lib.utils.preprocessing import augmentation_contact
 from lib.utils.demo_utils import remove_small_contact_components, run_wilor_hand_detector
+from lib.utils.hand_model_transfer import load_hand_model_transfer, transfer_contact
 
 
 parser = argparse.ArgumentParser(description='Demo HACO')
@@ -23,6 +24,7 @@ parser.add_argument('--backbone', type=str, default='hamer', choices=['hamer', '
 parser.add_argument('--detector', type=str, default='wilor', choices=['wilor', 'mediapipe'], help='detector model')
 parser.add_argument('--checkpoint', type=str, default='', help='model path for demo')
 parser.add_argument('--input_path', type=str, default='asset/example_images', help='image path for demo')
+parser.add_argument('--hand_model', type=str, default='mano', choices=['mano', 'gnm', 'anny', 'mhr'], help='mesh used to display MANO contact predictions')
 args = parser.parse_args()
 
 
@@ -40,6 +42,10 @@ update_config(backbone_type=args.backbone, exp_dir=experiment_dir)
 
 # Initialize renderer
 contact_renderer = ContactRenderer()
+source_ids = weights = None
+if args.hand_model != 'mano':
+    contact_renderer.hand_model_mano, source_ids, weights = load_hand_model_transfer(args.hand_model)
+contact_dir = f'outputs/contact_{args.hand_model}'
 
 
 # Load demo images
@@ -124,7 +130,7 @@ for i, frame_name in tqdm(enumerate(images), total=len(images)):
     os.makedirs('outputs', exist_ok=True)
     os.makedirs('outputs/detection', exist_ok=True)
     os.makedirs('outputs/crop_img', exist_ok=True)
-    os.makedirs('outputs/contact', exist_ok=True)
+    os.makedirs(contact_dir, exist_ok=True)
 
     cv2.imwrite(f'outputs/detection/{frame_name_base}.png', cv2.cvtColor(annotated_image, cv2.COLOR_RGB2BGR))
     cv2.imwrite(f'outputs/crop_img/{frame_name_base}.png', crop_img[..., ::-1])
@@ -132,6 +138,8 @@ for i, frame_name in tqdm(enumerate(images), total=len(images)):
     eval_thres = get_contact_thres(args.backbone)
     contact_mask = (outputs['contact_out'].sigmoid()[0] > eval_thres).detach().cpu().numpy()
     contact_mask = remove_small_contact_components(contact_mask, faces=mano.watertight_face['right'], min_size=20)
+    if source_ids is not None:
+        contact_mask = transfer_contact(contact_mask, source_ids, weights)
     contact_rendered = contact_renderer.render_contact(crop_img[..., ::-1], contact_mask)
-    cv2.imwrite(f'outputs/contact/{frame_name_base}.png', contact_rendered)
+    cv2.imwrite(f'{contact_dir}/{frame_name_base}.png', contact_rendered)
 ############################### Demo Loop ###############################

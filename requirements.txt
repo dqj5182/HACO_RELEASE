@@ -18,3 +18,4 @@ huggingface_hub
 pycocotools
 ultralytics
 rtree
+dill

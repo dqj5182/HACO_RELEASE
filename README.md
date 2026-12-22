@@ -66,13 +66,15 @@ python demo.py --backbone {BACKBONE_TYPE} --detector {DETECTOR_TYPE} --checkpoin
 For example,
 ```
 # ViT-H (Default, HaMeR initialized) backbone
-python demo.py --backbone hamer --detector wilor --checkpoint release_checkpoint/haco_neurips_hamer_checkpoint.ckpt --input_path asset/example_images
+python demo.py --backbone hamer --detector wilor --checkpoint release_checkpoint/haco_neurips_hamer_checkpoint.ckpt --input_path asset/example_images --hand_model mano
 
 # ViT-B (ImageNet initialized) backbone
-python demo.py --backbone vit-b-16 --detector wilor --checkpoint release_checkpoint/haco_neurips_vit_b_checkpoint.ckpt --input_path asset/example_images
+python demo.py --backbone vit-b-16 --detector wilor --checkpoint release_checkpoint/haco_neurips_vit_b_checkpoint.ckpt --input_path asset/example_images --hand_model mano
 ```
 
 > Note: The demo includes post-processing to reduce noise in small or sparse contact areas.
+
+The demo also supports `--hand_model` including [GNM](https://github.com/google/GNM) (`gnm`), [Anny](https://github.com/naver/anny) (`anny`), or [MHR](https://github.com/facebookresearch/MHR) (`mhr`) to visualize dense hand contact predictions on various hand meshes without re-training.
 
 ## Quick demo (Video)
 Before the video demo, please download example videos from [HuggingFace](https://huggingface.co/datasets/dqj5182/haco-data/blob/main/demo/asset/example_videos.zip) and save at `asset/example_videos` by running:
@@ -88,10 +90,10 @@ python demo_video.py --backbone {BACKBONE_TYPE} --checkpoint {CKPT_PATH} --input
 For example,
 ```
 # ViT-H (Default, HaMeR initialized) backbone
-python demo_video.py --backbone hamer --checkpoint release_checkpoint/haco_neurips_hamer_checkpoint.ckpt --input_path asset/example_videos
+python demo_video.py --backbone hamer --checkpoint release_checkpoint/haco_neurips_hamer_checkpoint.ckpt --input_path asset/example_videos --hand_model mano
 
 # ViT-B (ImageNet initialized) backbone
-python demo_video.py --backbone vit-b-16 --checkpoint release_checkpoint/haco_neurips_vit_b_checkpoint.ckpt --input_path asset/example_videos
+python demo_video.py --backbone vit-b-16 --checkpoint release_checkpoint/haco_neurips_vit_b_checkpoint.ckpt --input_path asset/example_videos --hand_model mano
 ```
 
 > Note: The demo includes post-processing for both spatial smoothing of small contact areas and temporal smoothing across frames to ensure stable contact predictions and hand detections.
