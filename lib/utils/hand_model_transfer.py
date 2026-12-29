@@ -56,20 +56,23 @@ def load_hand_model_transfer(name, directory="data/hand_models"):
     path = Path(directory) / f"{name}_neutral.npz"
     if not path.is_file():
         raise FileNotFoundError(
-            f"{path} is missing. Run bash scripts/download_demo_hand_models.sh first."
+            f"{path} is missing. Run bash scripts/download_demo_base_data.sh first."
         )
     with np.load(path) as data:
         vertices = data["vertices"]
         faces = data["faces"]
         landmarks = data["landmarks"]
+        source_ids = data["source_ids"] if "source_ids" in data else None
+        weights = data["weights"] if "weights" in data else None
     mano_vertices, mano_faces, mano_landmarks = mano_reference()
     vertices = align_landmarks(vertices, landmarks, mano_landmarks)
-    mano_mesh = trimesh.Trimesh(vertices=mano_vertices, faces=mano_faces, process=False)
-    closest, _, triangle = trimesh.proximity.closest_point(mano_mesh, vertices)
-    source_ids = mano_faces[triangle]
-    weights = trimesh.triangles.points_to_barycentric(mano_vertices[source_ids], closest)
-    weights = np.clip(weights, 0, 1)
-    weights /= weights.sum(axis=1, keepdims=True)
+    if source_ids is None:
+        mano_mesh = trimesh.Trimesh(vertices=mano_vertices, faces=mano_faces, process=False)
+        closest, _, triangle = trimesh.proximity.closest_point(mano_mesh, vertices)
+        source_ids = mano_faces[triangle]
+        weights = trimesh.triangles.points_to_barycentric(mano_vertices[source_ids], closest)
+        weights = np.clip(weights, 0, 1)
+        weights /= weights.sum(axis=1, keepdims=True)
     vertices, faces, capped = close_wrist(vertices, faces)
     if capped:
         source_ids = np.vstack((source_ids, np.zeros((1, 3), dtype=source_ids.dtype)))

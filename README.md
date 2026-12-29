@@ -74,7 +74,7 @@ python demo.py --backbone vit-b-16 --detector wilor --checkpoint release_checkpo
 
 > Note: The demo includes post-processing to reduce noise in small or sparse contact areas.
 
-The demo also supports `--hand_model` including [GNM](https://github.com/google/GNM) (`gnm`), [Anny](https://github.com/naver/anny) (`anny`), or [MHR](https://github.com/facebookresearch/MHR) (`mhr`) to visualize dense hand contact predictions on various hand meshes without re-training.
+The demo also supports `--hand_model` including [GNM](https://github.com/google/GNM) (`gnm`), [Anny](https://github.com/naver/anny) (`anny`), [MHR](https://github.com/facebookresearch/MHR) (`mhr`), or [SOMA](https://github.com/NVlabs/SOMA-X) (`soma`) to visualize dense hand contact predictions on various hand meshes without re-training.
 
 ## Quick demo (Video)
 Before the video demo, please download example videos from [HuggingFace](https://huggingface.co/datasets/dqj5182/haco-data/blob/main/demo/asset/example_videos.zip) and save at `asset/example_videos` by running:

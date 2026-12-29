@@ -19,7 +19,7 @@ rm "$ARCHIVE_NAME"
 HAND_MODEL_DIR="$TARGET_DIR/hand_models"
 HAND_MODEL_URL="https://huggingface.co/datasets/dqj5182/haco-data/resolve/main/demo/data/hand_models"
 mkdir -p "$HAND_MODEL_DIR"
-for model in gnm anny mhr; do
+ for model in gnm anny mhr soma; do
   wget -q "$HAND_MODEL_URL/${model}_neutral.npz" -O "$HAND_MODEL_DIR/${model}_neutral.npz"
 done
 

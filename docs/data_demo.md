@@ -11,4 +11,4 @@ ${ROOT}
 bash scripts/download_demo_base_data.sh
 ```
 
-This also downloads the [GNM](https://github.com/google/GNM), [Anny](https://github.com/naver/anny), and [MHR](https://github.com/facebookresearch/MHR) hand models from [Hugging Face](https://huggingface.co/datasets/dqj5182/haco-data/tree/main/demo/data/hand_models) to `data/hand_models`.
+This also downloads the [GNM](https://github.com/google/GNM), [Anny](https://github.com/naver/anny), [MHR](https://github.com/facebookresearch/MHR), and [SOMA](https://github.com/NVlabs/SOMA-X) hand models from [Hugging Face](https://huggingface.co/datasets/dqj5182/haco-data/tree/main/demo/data/hand_models) to `data/hand_models`.

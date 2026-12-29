@@ -24,7 +24,7 @@ parser.add_argument('--backbone', type=str, default='hamer', choices=['hamer', '
 parser.add_argument('--detector', type=str, default='wilor', choices=['wilor', 'mediapipe'], help='detector model')
 parser.add_argument('--checkpoint', type=str, default='', help='model path for demo')
 parser.add_argument('--input_path', type=str, default='asset/example_videos', help='video path for demo')
-parser.add_argument('--hand_model', type=str, default='mano', choices=['mano', 'gnm', 'anny', 'mhr'], help='mesh used to display dense hand contact predictions')
+parser.add_argument('--hand_model', type=str, default='mano', choices=['mano', 'gnm', 'anny', 'mhr', 'soma'], help='mesh used to display dense hand contact predictions')
 args = parser.parse_args()
 
 
